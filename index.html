@@ -30,7 +30,7 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
   "downloadUrl": "https://github.com/NiceKiller28/clover/releases/latest/download/CloverSetup.exe",
   "screenshot": "https://nicekiller28.github.io/clover/app-servers.png",
-  "author": { "@type": "Person", "name": "NiceKiller28", "url": "https://github.com/NiceKiller28" }
+  "author": { "@type": "Person", "name": "KRYVEX", "url": "https://github.com/NiceKiller28" }
 }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 106'%3E%3Cg transform='rotate(-8)'%3E%3Cpath d='M0 0C2 20 6 36 17 48' stroke='%2386C26E' stroke-width='7.5' stroke-linecap='round' fill='none'/%3E%3Cg fill='%23A4ED86'%3E%3Cg id='l' transform='rotate(45)'%3E%3Ccircle cx='-9' cy='-27' r='14.5'/%3E%3Ccircle cx='9' cy='-27' r='14.5'/%3E%3Cpath d='M0-2-22.5-21.5H22.5Z'/%3E%3C/g%3E%3Cuse href='%23l' transform='rotate(90)'/%3E%3Cuse href='%23l' transform='rotate(180)'/%3E%3Cuse href='%23l' transform='rotate(270)'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
@@ -38,13 +38,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400..800&display=swap">
 <script>
-  // Before the first paint: JS-only effects, the chosen mascot colors and "Плавные анимации" (kept per visitor).
+  // Set the motion preference and mascot colors before the first paint.
   (function () {
     var d = document.documentElement;
     d.classList.add('js');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('calm');
     try {
-      var calm = localStorage.getItem('clover-site-calm') === '1';
-      if (calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('calm');
       window.__cloverMascot = localStorage.getItem('clover-site-mascot');
     } catch (e) { }
   })();
@@ -152,11 +151,6 @@
   .side-card b .i{color:var(--accent); width:16px; height:16px}
   .side-download{width:100%}
   .side-meta{margin:8px 4px 0; text-align:center; font-size:12px; color:var(--faint-text)}
-  .toggle{display:flex; align-items:center; gap:12px; margin:16px 4px 6px; background:none; border:0; padding:0; color:var(--muted); font:inherit; font-size:13.5px; cursor:pointer}
-  .toggle .track{position:relative; width:38px; height:22px; border-radius:11px; background:var(--accent); transition:background-color .25s ease}
-  .toggle .track::after{content:""; position:absolute; top:3px; left:19px; width:16px; height:16px; border-radius:50%; background:var(--accent-dark); transition:left .25s var(--ease)}
-  .toggle[aria-pressed="false"] .track{background:var(--surface-alt)}
-  .toggle[aria-pressed="false"] .track::after{left:3px; background:var(--muted)}
   .side-foot{margin:8px 6px 0; font-size:11.5px; color:var(--faint-text)}
 
   /* ---------- Mobile top bar ---------- */
@@ -335,7 +329,7 @@
   .js .reveal.in{opacity:1; transform:none}
   .js .reveal.d1{transition-delay:.08s} .js .reveal.d2{transition-delay:.16s} .js .reveal.d3{transition-delay:.24s}
 
-  /* "Плавные анимации" off (or reduced motion): everything still, the video paused on its poster. */
+  /* Keep the page still when the browser requests reduced motion. */
   .calm *, .calm *::before, .calm *::after{animation:none!important; transition:none!important}
   .calm .js .reveal, .calm.js .reveal{opacity:1; transform:none}
   .calm.js .hero-content > *, .calm.js .hero h1 span{opacity:1}
@@ -479,7 +473,6 @@
   </div>
   <a class="btn primary side-download" href="#install" data-choose><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Скачать Clover</a>
   <div class="side-meta"><span data-ver>2.7.0 beta</span> · Windows, Android, iPhone</div>
-  <button class="toggle" id="calm-toggle" type="button" aria-pressed="true"><span class="track" aria-hidden="true"></span>Плавные анимации</button>
   <div class="side-foot">Clover <span data-ver>2.7.0 beta</span> · BitTorrent</div>
 </aside>
 
@@ -912,27 +905,21 @@
   });
 </script>
 <script>
-  /* Background video (the intro loop) and the "Плавные анимации" switch. */
+  /* Background video (the intro loop). */
   (function () {
-    var root = document.documentElement, v = document.getElementById('bg-video'), toggle = document.getElementById('calm-toggle');
+    var v = document.getElementById('bg-video');
+    if (document.documentElement.classList.contains('calm')) {
+      v.autoplay = false;
+      v.pause();
+      return;
+    }
     v.muted = true;
     function play() {
-      if (root.classList.contains('calm') || !v.paused) return;
+      if (!v.paused) return;
       var p = v.play();
       if (p && p.catch) p.catch(function () { });
     }
-    function sync() {
-      var calm = root.classList.contains('calm');
-      toggle.setAttribute('aria-pressed', calm ? 'false' : 'true');
-      if (calm) v.pause(); else play();
-    }
-    toggle.addEventListener('click', function () {
-      root.classList.toggle('calm');
-      try { localStorage.setItem('clover-site-calm', root.classList.contains('calm') ? '1' : '0'); } catch (e) { }
-      if (!root.classList.contains('calm')) Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { el.classList.add('in'); });
-      sync();
-    });
-    sync();
+    play();
     v.addEventListener('canplay', play);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') play(); });
     var kick = function () {
