@@ -197,41 +197,6 @@ summary:hover {color:var(--accent)}
 .feature-list h3 {font-size:19px;margin-left:32px}
 .feature-list p,.checks li {font-size:15px}
 .feature-list p {margin-top:12px}
-.listening {display:grid;grid-template-columns:1.05fr 1fr;gap:6%;align-items:center}
-.sound-copy p {margin-top:18px;max-width:46ch}
-.sound-copy p+p {margin-top:8px}
-.sound-demo {background:radial-gradient(ellipse at 5% 100%,var(--tint),transparent 76%),var(--surface);
-  border:1px solid var(--stroke);border-radius:28px;padding:clamp(18px,2.25vw,34px);min-width:0}
-.sound-modes,.sound-track {display:none}
-.js .sound-modes,.js .sound-track {display:flex;align-items:center}
-.sound-modes {background:var(--bg);border:1px solid var(--stroke);border-radius:30px;padding:4px}
-.sound-modes button {flex:1;border-radius:24px;min-height:40px;font-size:15px;font-weight:600;color:var(--muted)}
-.sound-modes button:hover {color:var(--text)}
-.sound-modes button[aria-pressed=true] {background:var(--surface-alt);color:var(--accent)}
-.sound-track {gap:18px;margin:26px 0 18px}
-.sound-play {display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--accent-dark);flex:none}
-.sound-play:hover {background:var(--accent-hi);transform:scale(1.04)}
-.sound-play svg {width:24px;fill:currentColor}
-.sound-play:not(.playing) svg+svg,.sound-play.playing svg:first-child {display:none}
-.sound-seek {position:relative;flex:auto;min-width:0;height:64px}
-.sound-seek:focus-within {outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
-.sound-seek input {cursor:pointer;opacity:0;padding:0;margin:0;position:absolute;inset:0;width:100%;height:100%}
-.sound-wave {display:flex;align-items:center;height:100%;gap:clamp(1px,.16vw,3px)}
-.sound-wave i {flex:1;min-height:4px;background:var(--muted);border-radius:5px;opacity:.6}
-.sound-wave i.played {opacity:1;background:var(--accent)}
-.sound-time {font-variant-numeric:tabular-nums;font-size:14px;color:var(--text);min-width:4ch}
-.sound-status {font-size:13px;line-height:1.5}
-.sound-status a,.sound-demo noscript a {text-decoration:underline;text-underline-offset:3px}
-@media (max-width:900px) {
-  .listening {grid-template-columns:1fr;gap:26px}
-  .sound-copy p {max-width:64ch}
-}
-@media (max-width:540px) {
-  .sound-track {gap:12px;margin:18px 0 14px}
-  .sound-play {width:44px;height:44px}
-  .sound-modes button {font-size:13px}
-  .sound-demo {border-radius:22px;padding:16px}
-}
 .split {display:grid;grid-template-columns:4fr 6fr;align-items:center;gap:56px}
 .copy>p {margin:18px 0 26px}
 .checks {list-style:none;padding:0;margin-bottom:25px}

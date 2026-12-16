@@ -213,11 +213,10 @@
           <span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span>
         </div>
         <h3>Оставайтесь на связи</h3>
-        <p>Звоните с компьютера или телефона. В Windows можно показать экран и приглушить стук клавиатуры.</p>
-        <a href="#sound" class="text-link">Послушать пример <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <p>Звоните с компьютера или телефона. В Windows можно показать экран. Нейросеть приглушает стук клавиатуры и фоновый шум прямо на компьютере.</p>
       </article>
     </div>
-    <details class="more">
+    <details class="more" id="network">
       <summary><span>Ещё 9 возможностей</span><span>Свернуть список</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
       <div class="feature-list">
         <article><svg class="i" aria-hidden="true"><use href="#i-people"/></svg><h3>Друзья по коду</h3><p>Отправьте другу свой код — и можно переписываться, даже если у обоих «серый» IP. В чате видно, когда друг печатает и когда сообщение доставлено.</p></article>
@@ -248,35 +247,6 @@
       <img src="app-voice.png" width="1360" height="880" loading="lazy" alt="Голосовой канал Clover с участниками звонка">
       <span class="expand"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></span>
     </a>
-  </section>
-
-  <section class="section wrap listening" id="sound" aria-labelledby="sound-title">
-    <div class="sound-copy">
-      <h2 id="sound-title">Меньше <em>шума</em></h2>
-      <p>Печатайте во время звонка. В Clover для Windows нейросеть приглушает клавиатуру и фоновый шум прямо на компьютере.</p>
-      <p>Включите пример и переключайте фильтр, пока звучит одна и та же фраза.</p>
-    </div>
-    <div class="sound-demo">
-      <div class="sound-modes" role="group" aria-label="Шумоподавление в примере">
-        <button type="button" aria-pressed="true" data-sound="raw">Без фильтра</button>
-        <button type="button" aria-pressed="false" data-sound="clean">С фильтром</button>
-      </div>
-      <div class="sound-track">
-        <button type="button" class="sound-play" aria-label="Воспроизвести пример">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8q0-1.4 1.3-.65l12 7.1q1.2.75 0 1.5l-12 7.1q-1.3.75-1.3-.65Z"/></svg>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>
-        </button>
-        <label class="sound-seek">
-          <span aria-hidden="true" class="sound-wave"></span>
-          <input type="range" min="0" max="1000" value="0" aria-label="Позиция воспроизведения">
-        </label>
-        <time class="sound-time">0:00</time>
-      </div>
-      <audio id="raw" src="keyboard.mp3" preload="none"></audio>
-      <audio id="clean" src="filtered.mp3" preload="none"></audio>
-      <p class="sound-status" role="status">Синтезированная речь и звук клавиш. <a href="audio-credits.txt">Об аудио</a></p>
-      <noscript><p><a href="keyboard.mp3">Послушать оригинал</a> · <a href="filtered.mp3">С шумоподавлением</a></p></noscript>
-    </div>
   </section>
 
   <section id="mascots" class="section wrap">
@@ -348,28 +318,14 @@
   <section class="section wrap" id="faq">
     <h2>Частые <em>вопросы</em></h2>
     <div class="faq">
-      <details><summary>Это правда бесплатно?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <p>Да. Без рекламы, подписок и регистрации. Своих серверов у Clover нет, поэтому и платить за них некому.</p></details>
       <details id="phone"><summary>Есть ли Clover для телефона?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
         <p>Да: для Android 5.0 и новее — <a href="#android">файл APK</a>, для iPhone (iOS 15 и новее) — <a href="#iphone">файл IPA, который ставится через компьютер</a>. На телефоне — общение: друзья, чаты, картинки, голосовые сообщения, звонки и серверы с текстовыми и голосовыми каналами. С версии 2.7 на телефоне можно и смотреть стримы со звуком: в голосовом канале — нажатием на плитку «ЭФИР», в звонке экран друга появляется сам. Добавляйте друзей по тому же коду, что и на компьютере. С версии 2.6.1 в телефоне есть и талисманы, как на компьютере: «Профиль» → «Талисман» меняет цвета приложения, а друзья видят ваш талисман на аватарке. На Android оставьте включённым «Оставаться на связи в фоне» в профиле, чтобы звонки доходили при свёрнутом приложении; на iPhone звонки и сообщения приходят, пока Clover открыт. Торренты, файлы и показ своего экрана — в Clover для Windows.</p></details>
-      <details id="network"><summary>Нужен ли VPN, чтобы общаться с друзьями?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <p>С версии 2.2 — нет. В Clover встроена своя виртуальная сеть (на открытом движке ZeroTier), она запускается сама вместе с программой: без установки, драйверов и прав администратора. Когда в карточке профиля появится «Сеть Clover подключена», нажмите «Скопировать код» и отправьте код другу. Если у обоих «серый» IP провайдера, пакеты пойдут через ретрансляторы ZeroTier — медленнее, но работает; всё по-прежнему зашифровано. Обоим нужна версия 2.2 или новее. Общий VPN тоже продолжает работать, если захотите.</p></details>
       <details id="together"><summary>Что такое «Скачать вместе» и как отдать другу папку?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
         <p>С версии 2.3 торрент можно отправить другу прямо в чат: правый щелчок по загрузке → «Скачать вместе с другом». Друг жмёт «Скачать вместе» — и вы оба качаете из раздачи, а уже скачанные части ещё и передаются напрямую между вами через Clover, даже когда у обоих «серый» IP. Папку можно перетащить в чат: Clover сделает из неё торрент только для этого друга — без DHT и трекеров, в интернете её не найти. Друг скачает её любого размера, с докачкой после обрыва и проверкой каждой части. Обоим нужна версия 2.3.</p></details>
-      <details><summary>Почему код друга стал короче?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <p>В 2.3 код выглядит как <code>CLV-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX</code>: в нём начало отпечатка вашего ключа (80 бит) и адрес в сети Clover. Этого хватает, чтобы найти вас и проверить, что ответил именно ваш компьютер: при первом соединении Clover сверяет полный ключ. Старые длинные коды тоже работают.</p></details>
-      <details><summary>Это безопасно?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <p>Соединения шифруются (ECDH P-256 + AES-256-GCM), друг подтверждается ключом по коду, переписка хранится на диске зашифрованной средствами Windows. Как в любой прямой связи, собеседники видят IP-адреса друг друга.</p></details>
       <details><summary>Где живут серверы и сообщения?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
         <p>Сервер живёт на компьютерах участников. Вступить можно, когда владелец в сети; сообщения доходят до тех, кто в сети, а остальные получают их позже — от любого участника. Роли и модераторы (с 2.3) работают так же: права подписаны владельцем, и каждый участник сам проверяет, можно ли модератору удалить сообщение, выгнать участника, выключить ему микрофон или отключить от голосового канала (последние два — с 2.4). Роли и у кого они есть видят все. С 2.5 модераторы могут дать тайм-аут (от минуты до недели), забанить и переместить участника в другой голосовой канал; сообщения приватного канала уходят только тем, кто его видит. Из голосового канала можно позвонить другу, а друг в звонке услышит второй звонок. Позвонить другу можно, даже когда он сидит в голосовом канале или уже разговаривает с кем-то (с 2.3.2): у него зазвонит, а ответ выведет его из канала или завершит прежний звонок.</p></details>
       <details><summary>Как обновиться до новой версии?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
         <p>Clover для Windows сам скачивает обновление в фоне и устанавливает его при выходе. Чтобы обновиться сразу, нажмите «Перезапустить». Если у вас портативный Clover 2.0 или 2.0.1, просто установите <code>CloverSetup.exe</code>: загрузки, друзья и настройки хранятся отдельно, в <code>%LOCALAPPDATA%\ProstoyTorrent</code>, и подхватятся сами.</p></details>
-      <details id="autostart"><summary>Clover запускается вместе с Windows — как это выключить?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <p>С версии 2.4 Clover после установки запускается при входе в Windows сразу в трей, без окна: друзья видят вас в сети, а загрузки продолжаются. Выключить — правой кнопкой по значку в трее → «Запускать вместе с Windows» или «Настройки → Уведомления → Запуск». Если выключили, обновления его снова не включат.</p></details>
-      <details><summary>Нужна ли Windows 11 для звука в стриме?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <p>Да: звук компьютера для стрима (игра, музыка, видео — без голосов из канала и звонка) Windows отдаёт программам только в Windows 11. В Windows 10 стрим тоже работает, но без звука — Clover об этом скажет. Зрителю для звука нужен Clover 2.4.</p></details>
-      <details><summary>Как удалить Clover?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <p>«Параметры» → «Приложения» → Clover → «Удалить». Загрузки и переписка при этом остаются на диске.</p></details>
     </div>
   </section>
 </main>
@@ -421,6 +377,6 @@
     <p class="choose-note">Android: откройте скачанный APK на телефоне и разрешите установку из браузера. iPhone: Apple не даёт ставить приложения файлом, поэтому нужен компьютер — шаги в разделе «Установка».</p>
   </div>
 </dialog>
-<script src="clover.js"></script>
+<script src="clover.js?v=2.8.0-2"></script>
 </body>
 </html>
