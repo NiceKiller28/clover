@@ -1,0 +1,8 @@
+Демонстрация Clover. Меня хорошо слышно? Я уже в голосовом канале. Давайте начнём.
+Речь синтезирована в Piper 1.9.1, ru_RU-dmitri-medium (русский набор CC0).
+https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/dmitri/medium/MODEL_CARD
+Базовый набор Hi-Fi TTS — E. Bakhturina, V. Lavrukhin, B. Ginsburg, Y. Zhang, 2021.
+Чтец № 92 — Cori Samuel. https://www.openslr.org/109/
+Лицензия набора CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Синтезированная речь дополнена искусственным стуком клавиатуры и фоном.
+В filtered.mp3 к той же смеси применено шумоподавление Clover.
