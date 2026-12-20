@@ -1,0 +1,87 @@
+name: Publish Clover 2.9.0 beta
+on:
+  push:
+    branches: [main]
+    paths: ['.github/clover290/Windows-290.zip']
+permissions:
+  contents: write
+concurrency: clover-release-290
+jobs:
+  publish:
+    if: github.repository == 'NiceKiller28/clover'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/clover290
+      - name: Assemble verified Windows files from 2.8.0 and the binary update
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release tools
+          url=https://github.com/NiceKiller28/clover/releases/download/v2.8.0-beta
+          curl --retry 3 -fsSL "$url/Clover-2.8.0-beta-portable.zip" -o base.zip
+          curl --retry 3 -fsSL "$url/Clover-Android.apk" -o release/Clover-Android.apk
+          curl --retry 3 -fsSL https://api.nuget.org/v3-flatcontainer/vpk/1.2.158/vpk.1.2.158.nupkg -o tools/vpk.1.2.158.nupkg
+          sha256sum -c <<'EOF'
+          594c652ae1655487b5dd5981660999966570096d58484f0c81e8b0f3d4a6ab73  base.zip
+          39911a592e953cefa48ebc39b7198280aecd0c2d2c4a1cd1fa7d7760344b7a26  release/Clover-Android.apk
+          acbd53884f96d1b0c08f68117620cd9d5bf1e8b9cb6b6bd253a7fd36dfe01ee7  tools/vpk.1.2.158.nupkg
+          be9a6000fe9f0baa98186ea74949dc6e70c093af8a75bb5a0432424c698203fa  .github/clover290/Windows-290.zip
+          EOF
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile("base.zip") as z:
+              z.extractall(".",[p for p in z.namelist() if p.startswith("current/") and p!="current/sq.version"])
+          with ZipFile(".github/clover290/Windows-290.zip") as z:
+              for p in z.namelist(): z.extract(p, "." if p in ["app.ico","Notes.md"] else "current")
+          PY
+          echo '<configuration><packageSources><clear/><add key="local" value="./tools"/></packageSources></configuration>' >nuget.config
+          dotnet tool install vpk --tool-path bin --version 1.2.158 --configfile nuget.config
+          bin/vpk '[win]' pack --packId Clover --packVersion 2.9.0-beta --runtime win-x64 --channel win --packAuthors NiceKiller28 --packTitle Clover --mainExe Clover.exe --packDir current --outputDir packages --icon app.ico --releaseNotes Notes.md --delta None
+          mv packages/Clover-win-Setup.exe release/CloverSetup.exe
+          mv packages/*-[Pp]ortable.zip release/Clover-2.9.0-beta-portable.zip
+          mv packages/{Clover-2.9.0-beta-full.nupkg,RELEASES,releases.win.json} release/
+          cd release
+          python3 - <<'PY'
+          import json
+          from hashlib import sha256,sha1
+          from pathlib import Path
+          from zipfile import ZipFile
+          for name,want in [("Clover-2.9.0-beta-portable.zip","a1d01579a677d7032b2b01eabcbbf5e7edf3210c3f9fdcb45d3c336d4f20c4d5"),("Clover-2.9.0-beta-full.nupkg","dbe24df9febe97fb390e520e596f6800b4876a4871d4ed15810df0ee15f7d232")]:
+              with ZipFile(name) as z:
+                  actual=sha256(b''.join(p.encode()+b'\0'+sha256(z.read(p)).digest() for p in sorted(z.namelist()) if not p.endswith('/'))).hexdigest()
+                  if actual!=want: raise SystemExit("Different files in "+name)
+          a,=json.loads(Path('releases.win.json').read_text('utf-8-sig'))['Assets']
+          n=Path('Clover-2.9.0-beta-full.nupkg')
+          b=n.read_bytes()
+          for k,v in dict(PackageId='Clover',Version='2.9.0-beta',Type='Full',FileName=n.name,Size=len(b),SHA256=sha256(b).hexdigest().upper(),SHA1=sha1(b).hexdigest().upper()).items():
+              if a[k]!=v: raise SystemExit(k)
+          if not Path('CloverSetup.exe').read_bytes().endswith(b): raise SystemExit('setup')
+          PY
+          sha256sum * > SHA256SUMS.txt
+      - name: Publish only after verifying the draft and all seven files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v2.9.0-beta
+          latest() { gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name; }
+          test "$(latest)" = v2.8.0-beta
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --title 'Clover 2.9.0 beta' --notes-file Notes.md release/*
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft and .tag_name=="v2.9.0-beta") | .id')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" >draft.json
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          r=json.load(open('draft.json'))
+          want={p.name:'sha256:'+hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path('release').iterdir()}
+          got={a['name']:a['digest'] for a in r['assets'] if a['state']=='uploaded'}
+          if len(want)!=7 or got!=want or r['tag_name']!='v2.9.0-beta' or not r['draft'] or r['prerelease']: raise SystemExit('Unexpected draft')
+          PY
+          test "$(latest)" = v2.8.0-beta
+          gh release edit "$tag" --draft=false --latest
