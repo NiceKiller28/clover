@@ -28,7 +28,7 @@
   "inLanguage": "ru",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Windows 10/11, Android, iOS",
-  "softwareVersion": "2.8.0 beta",
+  "softwareVersion": "2.9.0 beta",
   "fileSize": "79MB",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
   "downloadUrl": "https://github.com/NiceKiller28/clover/releases/latest/download/CloverSetup.exe",
@@ -173,11 +173,11 @@
       <div class="node node-d"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></div>
     </div>
     <div class="intro wrap">
-      <a class="release" href="#next"><span></span>Clover Next · 2.8.0 beta<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="release" href="#next"><span></span>Clover <span data-ver>2.9.0 beta</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <h1 id="hero-title">Торренты <em>с друзьями</em></h1>
       <p>Качайте файлы вместе, общайтесь в&nbsp;чате и&nbsp;показывайте экран.<br> Всё в&nbsp;одном окне, без&nbsp;регистрации и&nbsp;рекламы.</p>
       <div class="cta">
-        <a class="btn primary" id="hero-windows" href="#next" data-next><svg class="i" aria-hidden="true"><use href="#i-windows"/></svg><span><span>Скачать Next для </span>Windows</span></a>
+        <a class="btn primary" id="hero-windows" href="https://github.com/NiceKiller28/clover/releases/download/v2.9.0-beta/CloverSetup.exe" data-dl="setup"><svg class="i" aria-hidden="true"><use href="#i-windows"/></svg><span><span>Скачать для </span>Windows</span></a>
         <a class="btn" id="hero-android" href="https://github.com/NiceKiller28/clover/releases/download/v2.8.0-beta/Clover-Android.apk" data-dl="android"><svg class="i" aria-hidden="true"><use href="#i-android"/></svg><span><span>Скачать для </span>Android</span></a>
         <a class="btn" id="hero-ios" href="#iphone"><svg class="i" aria-hidden="true"><use href="#i-apple"/></svg><span><span>Установка на </span>iPhone</span></a>
       </div>
@@ -197,9 +197,16 @@
 
   <section class="section wrap next-panel" id="next" aria-labelledby="next-title" tabindex="-1">
     <div>
-      <small>WINDOWS 10 / 11 · x64 · 2.8.0 BETA</small>
-      <h2 id="next-title">Clover <em>Next</em></h2>
-      <p>Запустите <strong>Clover-Next.exe</strong> без установки. У Next отдельный профиль. Друзья, чаты и загрузки из обычного Clover останутся в прежней версии.</p>
+      <small>WINDOWS 10 / 11 · x64 · <span data-ver>2.9.0 beta</span></small>
+      <h2 id="next-title">Clover <em>для Windows</em></h2>
+      <p>Если Clover 2.8 уже установлен, включите «Проверять обновления» в меню значка в трее. Когда пакет загрузится, нажмите «Перезапустить». Чаты и загрузки останутся в вашем профиле.</p>
+      <div class="next-actions">
+        <a class="btn primary" href="https://github.com/NiceKiller28/clover/releases/download/v2.9.0-beta/CloverSetup.exe" data-dl="setup">Скачать установщик</a>
+        <a class="btn" href="https://github.com/NiceKiller28/clover/releases/download/v2.9.0-beta/Clover-2.9.0-beta-portable.zip" data-dl="portable">Portable ZIP</a>
+      </div>
+      <details><summary>Предыдущие версии для Windows</summary>
+      <p><a class="text-link" href="https://github.com/NiceKiller28/clover/releases/download/v2.8.0-beta/CloverSetup.exe">Установщик Clover 2.8.0 beta</a></p>
+      <p><strong>Clover Next 2.8</strong> — отдельная тестовая версия без автообновления. Её профиль хранится отдельно от основного Clover.</p>
       <div class="next-actions">
         <button class="btn primary" id="next-start" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Скачать Next · 90 МБ</button>
         <a class="btn primary" download="Clover-Next.exe" hidden>Сохранить EXE</a>
@@ -211,6 +218,7 @@
       <details><summary>Проверка файла и подпись <svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
         <p>У файла нет цифровой подписи. Перед сохранением браузер проверяет SHA-256.</p>
         <code>64e034f5331d19b6c01adb618556e7c15f7dcbc2abc2ee75c6477be27178e6ce</code>
+      </details>
       </details>
     </div>
     <div class="next-keys">
@@ -311,12 +319,11 @@
         <svg class="i" aria-hidden="true"><use href="#i-windows"/></svg>
         <h3>Windows</h3>
         <p>Торренты, чаты, звонки, файлы, серверы и трансляция экрана.</p>
-        <small>Windows 10/11, 64 бит · Next без установки</small>
-        <a class="btn primary" data-next href="#next">Скачать Next · 90 МБ</a>
-        <a class="text-link" href="https://github.com/NiceKiller28/clover/releases/latest/download/CloverSetup.exe" data-dl="setup"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Установщик Clover · <span data-size>91 МБ</span></a>
-        <a class="text-link" href="https://github.com/NiceKiller28/clover/releases/download/v2.8.0-beta/Clover-2.8.0-beta-portable.zip" data-dl="portable">ZIP обычного Clover <svg class="i" aria-hidden="true"><use href="#i-link"/></svg></a>
+        <small>Windows 10/11, 64 бит · с автообновлением</small>
+        <a class="btn primary" href="https://github.com/NiceKiller28/clover/releases/download/v2.9.0-beta/CloverSetup.exe" data-dl="setup">Скачать Clover · <span data-size>94 МБ</span></a>
+        <a class="text-link" href="https://github.com/NiceKiller28/clover/releases/download/v2.9.0-beta/Clover-2.9.0-beta-portable.zip" data-dl="portable">Portable ZIP <svg class="i" aria-hidden="true"><use href="#i-link"/></svg></a>
         <details>
-          <summary>Установка обычного Clover <svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <summary>Установка Clover <svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
           <ol>
             <li>Скачайте и откройте <code>CloverSetup.exe</code>. Права администратора не нужны, .NET 8 уже внутри.</li>
             <li>Установщик добавит ярлыки на рабочий стол и в меню «Пуск». У приложения нет цифровой подписи, поэтому Windows может показать предупреждение.</li>
@@ -356,7 +363,7 @@
         </details>
       </article>
     </div>
-    <p class="history"><a class="text-link" href="https://github.com/NiceKiller28/clover/releases/latest">Что нового в Clover <span data-ver>2.8.0 beta</span> <svg class="i" aria-hidden="true"><use href="#i-link"/></svg></a></p>
+    <p class="history"><a class="text-link" href="https://github.com/NiceKiller28/clover/releases/latest">Что нового в Clover <span data-ver>2.9.0 beta</span> <svg class="i" aria-hidden="true"><use href="#i-link"/></svg></a></p>
   </section>
 
   <section class="section wrap" id="faq">
@@ -369,8 +376,8 @@
       <details><summary>Где живут серверы и сообщения?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
         <p>Сервер живёт на компьютерах участников. Вступить можно, когда владелец в сети; сообщения доходят до тех, кто в сети, а остальные получают их позже — от любого участника. Роли и модераторы (с 2.3) работают так же: права подписаны владельцем, и каждый участник сам проверяет, можно ли модератору удалить сообщение, выгнать участника, выключить ему микрофон или отключить от голосового канала (последние два — с 2.4). Роли и у кого они есть видят все. С 2.5 модераторы могут дать тайм-аут (от минуты до недели), забанить и переместить участника в другой голосовой канал; сообщения приватного канала уходят только тем, кто его видит. Из голосового канала можно позвонить другу, а друг в звонке услышит второй звонок. Позвонить другу можно, даже когда он сидит в голосовом канале или уже разговаривает с кем-то (с 2.3.2): у него зазвонит, а ответ выведет его из канала или завершит прежний звонок.</p></details>
       <details><summary>Как обновиться до новой версии?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <p>Clover Next запускается отдельно. Для обновления Next скачайте новый EXE и замените предыдущий после выхода из приложения.</p>
-        <p>Обычный Clover для Windows сам скачивает обновление в фоне и устанавливает его при выходе. Чтобы обновиться сразу, нажмите «Перезапустить». Если у вас портативный Clover 2.0 или 2.0.1, просто установите <code>CloverSetup.exe</code>: загрузки, друзья и настройки хранятся отдельно, в <code>%LOCALAPPDATA%\ProstoyTorrent</code>, и подхватятся сами.</p></details>
+        <p>В меню значка Clover в трее включите «Проверять обновления». Установленная версия скачает пакет в фоне. Нажмите «Перезапустить» или выберите «Выход» в трее, чтобы установить его.</p>
+        <p>Для перехода с отдельного Clover Next установите <a href="https://github.com/NiceKiller28/clover/releases/download/v2.9.0-beta/CloverSetup.exe" data-dl="setup">CloverSetup.exe</a>. Данные тестового профиля автоматически не переносятся.</p></details>
     </div>
   </section>
 </main>
@@ -397,12 +404,12 @@
     <h2 id="choose-title">Куда скачать Clover?</h2>
     <p class="choose-lead">Выберите устройство. С компьютера и телефона можно общаться в одних и тех же каналах.</p>
     <div class="choices">
-      <a class="panel choice" data-platform="windows" href="#next" data-next>
+      <a class="panel choice" data-platform="windows" href="https://github.com/NiceKiller28/clover/releases/download/v2.9.0-beta/CloverSetup.exe" data-dl="setup">
         <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-windows"/></svg></span>
-        <b>Windows · Clover Next</b>
-        <span class="what">Без установки. Отдельный профиль без переноса друзей и загрузок.</span>
-        <span class="size">Windows 10/11, 64 бит · 90 МБ</span>
-        <span class="btn primary"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Clover-Next.exe</span>
+        <b>Windows · Clover <span data-ver>2.9.0 beta</span></b>
+        <span class="what">Установка с автоматическими обновлениями.</span>
+        <span class="size">Windows 10/11, 64 бит · <span data-size>94 МБ</span></span>
+        <span class="btn primary"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>CloverSetup.exe</span>
       </a>
       <a class="panel choice" data-platform="android" href="https://github.com/NiceKiller28/clover/releases/download/v2.8.0-beta/Clover-Android.apk" data-dl="android">
         <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-android"/></svg></span>
