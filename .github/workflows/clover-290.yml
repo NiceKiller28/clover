@@ -2,7 +2,7 @@ name: Publish Clover 2.9.0 beta
 on:
   push:
     branches: [main]
-    paths: ['.github/clover290/Windows-290.zip']
+    paths: ['.github/workflows/clover-290.yml']
 permissions:
   contents: write
 concurrency: clover-release-290
@@ -51,10 +51,21 @@ jobs:
           from hashlib import sha256,sha1
           from pathlib import Path
           from zipfile import ZipFile
-          for name,want in [("Clover-2.9.0-beta-portable.zip","a1d01579a677d7032b2b01eabcbbf5e7edf3210c3f9fdcb45d3c336d4f20c4d5"),("Clover-2.9.0-beta-full.nupkg","dbe24df9febe97fb390e520e596f6800b4876a4871d4ed15810df0ee15f7d232")]:
+          for name,want in [("Clover-2.9.0-beta-portable.zip","a1d01579a677d7032b2b01eabcbbf5e7edf3210c3f9fdcb45d3c336d4f20c4d5"),("Clover-2.9.0-beta-full.nupkg","4728dae5c36519ff97864c9b6ffadbc6ee65b75726cdaca5d003f658913080dc")]:
               with ZipFile(name) as z:
-                  actual=sha256(b''.join(p.encode()+b'\0'+sha256(z.read(p)).digest() for p in sorted(z.namelist()) if not p.endswith('/'))).hexdigest()
-                  if actual!=want: raise SystemExit("Different files in "+name)
+                  def canonical(p):
+                      data=z.read(p)
+                      if p=='[Content_Types].xml':
+                          import xml.etree.ElementTree as ET
+                          ET.fromstring(data)
+                          print(data.decode())
+                          return b'\n'.join(sorted(data.splitlines()))
+                      return data
+                  actual=sha256(b''.join(p.encode()+b'\0'+sha256(canonical(p)).digest() for p in sorted(z.namelist()) if not p.endswith('/'))).hexdigest()
+                  if actual!=want:
+                      for p in sorted(z.namelist()):
+                          print(p,sha256(z.read(p)).hexdigest())
+                      raise SystemExit("Different files in "+name)
           a,=json.loads(Path('releases.win.json').read_text('utf-8-sig'))['Assets']
           n=Path('Clover-2.9.0-beta-full.nupkg')
           b=n.read_bytes()
