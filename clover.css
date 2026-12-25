@@ -35,7 +35,7 @@ nav a:hover,.foot-links a:hover,.facts a:hover{color:var(--accent)}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#111b24}
 .panorama,.hero:after{position:absolute;inset:0;pointer-events:none}
 .panorama{z-index:-2;overflow:hidden;background:radial-gradient(ellipse at 73% top,#52647c,transparent 70%)}
-.panorama canvas{position:absolute;right:0;top:0;height:100%;width:auto;image-rendering:pixelated;min-width:100%;object-fit:cover;object-position:right top}
+.panorama canvas{position:absolute;right:0;top:0;height:100%;width:auto;aspect-ratio:1536/500;image-rendering:pixelated}
 .hero:after{content:"";z-index:-1;background:linear-gradient(90deg,rgba(9,16,21,.96) 0%,rgba(9,16,21,.86) 22%,rgba(9,16,21,.58) 39%,rgba(10,16,23,.17) 57%,transparent 75%),linear-gradient(0deg,var(--bg) 0%,rgba(14,20,24,.52) 11%,rgba(15,21,25,.09) 32%,transparent 59%)}
 .intro{min-height:clamp(542px,40vw,678px);position:relative;display:flex;align-items:center;padding-block:clamp(54px,4.1vw,78px) clamp(67px,5.3vw,94px)}
 .pitch{max-width:540px}
@@ -146,21 +146,20 @@ dialog::backdrop{background:#050b10e8;backdrop-filter:blur(8px)}
 dialog form{display:flex;justify-content:flex-end;margin-bottom:9px}
 dialog img,dialog video{display:block;max-width:94vw;max-height:calc(94dvh - 54px);border-radius:12px}
 html:has(dialog[open]){overflow:hidden}
-@media(min-width:1171px) and (max-width:1899px){.panorama canvas{right:clamp(-170px,calc(35vw - 650px),0px)}}
 @media(min-width:1900px){
-  .panorama{width:min(100%,2140px);left:50%;right:auto;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 86%,transparent)}
+  .panorama{width:min(100%,2050px);left:50%;right:auto;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 89%,transparent)}
   .hero:after{background:linear-gradient(90deg,rgba(9,16,21,.93) calc(50% - 770px),rgba(9,16,21,.75) calc(50% - 340px),rgba(9,16,21,.14) calc(50% + 250px),transparent calc(50% + 600px)),linear-gradient(0deg,var(--bg),#0e141880 13%,transparent 42%)}
 }
 @media(max-width:1170px){
   .wrap{width:90%}.hero:after{background:linear-gradient(90deg,#0b141af7,#0b141ac9 35%,#0b141a20 76%,transparent),linear-gradient(0deg,var(--bg),#0e141859 19%,transparent 54%)}
-  .panorama canvas{right:-14%}.intro{min-height:535px}.pitch{max-width:470px}.pitch p{max-width:400px}
+  .panorama canvas{right:clamp(-72px,calc(25vw - 290px),0px)}.intro{min-height:535px}.pitch{max-width:470px}.pitch p{max-width:400px}
   .actions .btn,.download-set .btn{padding-inline:16px;font-size:15px}
   .scene-panel{bottom:36px}.showcase{grid-template-columns:minmax(280px,.85fr) minmax(0,1.65fr)}
   .windows{align-items:flex-start;flex-direction:column}
 }
 @media(max-width:940px){
   nav{gap:18px;font-size:14px}.bar{gap:18px}.logo{width:33px}
-  .panorama canvas{right:-20%}.scene-panel{bottom:24px}.intro{padding-bottom:99px}
+  .panorama canvas{right:-10%}.scene-panel{bottom:24px}.intro{padding-bottom:99px}
   .showcase{grid-template-columns:1fr;gap:26px}
   #tabs{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.feature p{padding-left:0}
   .questions{grid-template-columns:1fr;gap:15px}.mascots{flex-wrap:wrap}
@@ -173,7 +172,7 @@ html:has(dialog[open]){overflow:hidden}
   nav.open{display:flex}nav a{font-size:17px;padding:12px 0}
   .intro{min-height:0;align-items:flex-start;padding-top:clamp(216px,43vw,308px);padding-bottom:34px}
   .panorama{height:clamp(280px,54vw,370px)}
-  .panorama canvas{right:-10%}
+  .panorama canvas{right:-10%;height:147.058824%;top:-29.411765%}
   .hero{background:var(--bg)}
   .hero:after{background:linear-gradient(0deg,var(--bg),#0e141885 23%,transparent 64%);height:clamp(280px,54vw,370px)}
   .pitch{max-width:none;width:100%}.pitch p{max-width:490px;font-size:17px}.pitch h1{font-size:clamp(54px,11.3vw,76px);margin:14px 0 16px}

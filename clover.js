@@ -6,7 +6,7 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
 
 // The same 1536 × 340 strips and local time boundaries as the Windows app.
 (() => {
-  const W=1536, H=340, rows={day:0,night:341,sunset:684};
+  const W=1536, H=340, top=100, height=500, rows={day:0,night:341,sunset:684};
   const land=one('#land'), life=one('#life');
   const ctx=land.getContext('2d',{alpha:false}), fx=life.getContext('2d');
   if (!ctx || !fx) {
@@ -15,8 +15,58 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
     return;
   }
   const frozen=document.createElement('canvas');
-  frozen.width=W; frozen.height=H;
+  frozen.width=W; frozen.height=height;
   const still=frozen.getContext('2d',{alpha:false});
+  // Keep the original landscape at 1:1 in a taller frame. Both layers share
+  // the same origin, including during fades and on high-DPI screens.
+  fx.translate(0,top);
+  const plate=document.createElement('canvas');
+  plate.width=W; plate.height=height;
+  const paint=plate.getContext('2d',{alpha:false});
+  function compose(img,{time,season}) {
+    const row=rows[time];
+    paint.drawImage(img,0,row,W,H,0,top,W,H);
+    // Continue the sky colours beyond the top of the strip, keeping the
+    // flag, moon, trees and towers entirely within the original artwork.
+    const night=time==='night', dusk=time==='sunset';
+    const band=document.createElement('canvas');
+    band.width=W;band.height=28;
+    const edge=band.getContext('2d');
+    const seam=time==='day'?0:3;
+    edge.drawImage(img,0,row+seam,W,28,0,0,W,28);
+    // Exclude the pole, flag and moon from the strip used for the high sky.
+    edge.drawImage(img,1190,row+seam,76,18,1266,0,76,28);
+    if(night)edge.drawImage(img,1036,row+seam,90,24,928,0,90,28);
+    const winter=season==='winter';
+    const sky=paint.createLinearGradient(0,0,0,top);
+    sky.addColorStop(0,night?'#080e30':dusk?'#5c2746':winter?'#1b4377':'#163f59');
+    sky.addColorStop(1,night?'#102368':dusk?(winter?'#a74453':'#b73436'):winter?'#3e79c2':'#367d82');
+    paint.fillStyle=sky;paint.fillRect(0,0,W,top+seam);
+    paint.imageSmoothingEnabled=false;
+    const depth=dusk?40:night?22:32;
+    for(let i=0;i<depth;i++){
+      const drift=round(i*(dusk?2.8:night?.22:1.95)+.7*sin(i*.7));
+      const source=floor(i*(dusk?.68:.24));
+      paint.globalAlpha=.5+.5*Math.cos(Math.PI*i/depth);
+      paint.drawImage(band,0,source,W-drift,1,drift,top+seam-1-i,W-drift,1);
+    }
+    if(winter||night){
+      paint.fillStyle='#f5faff';
+      for(let i=0;i<(winter?49:26);i++){
+        const size=i%3?1:2;
+        paint.globalAlpha=.24+.6*(i*19%31)/31;
+        paint.fillRect(550+i*239%980,2+i*37%96,size,size);
+      }
+    }
+    paint.globalAlpha=1;
+    paint.fillStyle='#0e1418';
+    paint.fillRect(0,top+H,W,height-top-H);
+    const foot=paint.createLinearGradient(0,top+H-62,0,top+H);
+    foot.addColorStop(0,'#0e141800');
+    foot.addColorStop(.6,'#0e14186e');
+    foot.addColorStop(1,'#0e1418');
+    paint.fillStyle=foot;paint.fillRect(0,top+H-62,W,62);
+  }
   const images=new Map();
   function atlas(name) {
     if (!images.has(name)) {
@@ -72,22 +122,22 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
   function weather(scene,t,amount) {
     if(!amount)return;
     const {season,time}=scene, winter=season==='winter', summer=season==='summer';
-    const count=winter?82:summer?22:38;
+    const count=winter?106:summer?28:48;
     const colors=winter?['#fff','#d9eeff','#fff8e8']:summer?['#fff0be','#ffe6a9','#fff9d6']:season==='spring'?spring:autumn;
     for(let i=0;i<count;i++){
       const depth=.45+.55*(i*13%23)/23;
       const x=floor((i*617.93+t*(summer?2:7)*depth+sin(t*.65+i)*11)%W);
-      const y=floor((i*71.3+depth*t*(winter?21:13)+sin(t+i*171)*6)%365)-14;
+      const y=floor((i*71.3+depth*t*(winter?21:13)+sin(t+i*171)*6)%(365+top))-14-top;
       const z=depth>.8?2:1;
       const pulse=summer?.48+.44*sin(i+t*1.3):.88;
-      fx.globalAlpha=amount*depth*pulse*clamp(y/28)*clamp((335-y)/34);
+      fx.globalAlpha=amount*depth*pulse*clamp((y+top)/28)*clamp((335-y)/34);
       fx.fillStyle=colors[i%3];
       fx.fillRect(x,y,z,z);
       if(!winter&&!summer) fx.fillRect(x+z,y+round(sin(t*1.4+i)),z,1);
     }
     if(time==='night') {
-      for(let i=0;i<39;i++){
-        const x=460+i*311%1000,y=i*217%85;
+      for(let i=0;i<85;i++){
+        const x=460+i*311%1000,y=i*217%(85+top)-top;
         fx.fillStyle='#fffbee';
         fx.globalAlpha=amount*(.3+.29*sin(t*1.68+i*13));
         fx.fillRect(x,y,1,1);
@@ -97,7 +147,7 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
     fx.globalAlpha=1;
   }
   function animateScene(progress) {
-    fx.clearRect(0,0,W,H);
+    fx.clearRect(0,-top,W,height);
     const a=anchor(active);
     const mix=transition?transition.from.map((n,i)=>round(n+(a[i]-n)*progress)):a;
     const [x,y,lip,waterOffset]=mix;
@@ -122,10 +172,10 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
       ctx.globalAlpha=1;
       ctx.drawImage(frozen,0,0);
       ctx.globalAlpha=progress;
-      ctx.drawImage(active.img,0,rows[active.time],W,H,0,0,W,H);
+      ctx.drawImage(plate,0,0);
       ctx.globalAlpha=1;
       if(p>=1)transition=null;
-    } else ctx.drawImage(active.img,0,rows[active.time],W,H,0,0,W,H);
+    } else ctx.drawImage(plate,0,0);
     animateScene(progress);
     if(!transition) land.dataset.ready=active.key;
   }
@@ -171,7 +221,8 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
         still.drawImage(land,0,0);
         transition={old:active,from:anchor(active),start:now,duration:automatic?60000:interrupted?520:active.season===scene.season?680:800};
       } else transition=null;
-      active={...scene,img};
+      compose(img,scene);
+      active=scene;
       land.dataset.ready='';
       draw(now);schedule();
       one('#scene-status').textContent=titles[scene.time]+', '+titles[scene.season].toLowerCase();
@@ -216,7 +267,7 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
   const frame=one('#enlarge'), screen=one('#screen'), viewer=one('#viewer'), film=one('#film'), video=one('video',film);
   let seq=0;
   function tab(button) {
-    const shot=button.dataset.shot, url='media210/'+shot+'.png';
+    const shot=button.dataset.shot, url='media210/'+shot+'.png?v=21026';
     for (const other of all('[data-shot]')){
       other.setAttribute('aria-pressed',String(button===other));
       other.parentElement.classList.toggle('current',button===other);
@@ -308,7 +359,7 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
     if(!r.ok)return;
     const data=await r.json(), v=String(data.tag_name||'').replace(/^v/,'');
     if(data.draft||data.prerelease||!/^(\d+)\.(\d+)\.(\d+)(-beta)?$/.test(v))return;
-    if(v.split('-')[0].localeCompare('2.10.1','en',{numeric:true})<0)return;
+    if(v.split('-')[0].localeCompare('2.10.2','en',{numeric:true})<0)return;
     const base='https://github.com/NiceKiller28/clover/releases/download/'+data.tag_name+'/';
     const asset=name=>data.assets.find(a=>a.name===name && a.browser_download_url===base+name && a.size>0);
     const links={setup:asset('CloverSetup.exe'),portable:asset('Clover-'+v+'-portable.zip'),sums:asset('SHA256SUMS.txt')};
