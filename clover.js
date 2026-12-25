@@ -1,43 +1,322 @@
 'use strict';
+document.documentElement.classList.add('js');
+const one = (q,root=document) => root.querySelector(q);
+const all = (q,root=document) => [...root.querySelectorAll(q)];
+const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/></svg>';
 
-/* The newest release on GitHub: version, size and download links follow it, so a new release needs no site change. */
-(function () {
-  if (!window.fetch) return;
-  fetch('https://api.github.com/repos/NiceKiller28/clover/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (release) {
-      if (!release || release.draft || release.prerelease) return;
-      var tag = String(release.tag_name || '').replace(/^v/i, '');
-      if (!/^\d+(\.\d+){1,3}(-[0-9A-Za-z.]+)?$/.test(tag)) return;
-      // A stale API response should not roll the links back after a Pages deployment.
-      const base = document.querySelector('[data-ver]').textContent.split(' ')[0];
-      if (tag.split('-')[0].localeCompare(base, 'en', { numeric: true }) < 0) return;
-      function find(pattern) {
-        return (release.assets || []).find(a => pattern.test(a.name) &&
-          /^https:\/\/github\.com\/NiceKiller28\/clover\/releases\/download\//i.test(a.browser_download_url));
+// The same 1536 × 340 strips and local time boundaries as the Windows app.
+(() => {
+  const W=1536, H=340, rows={day:0,night:341,sunset:684};
+  const land=one('#land'), life=one('#life');
+  const ctx=land.getContext('2d',{alpha:false}), fx=life.getContext('2d');
+  if (!ctx || !fx) {
+    one('.scene-panel').hidden=true;
+    one('.panorama').style.background='url(media210/summer.webp) right 50%/auto 301% no-repeat';
+    return;
+  }
+  const frozen=document.createElement('canvas');
+  frozen.width=W; frozen.height=H;
+  const still=frozen.getContext('2d',{alpha:false});
+  const images=new Map();
+  function atlas(name) {
+    if (!images.has(name)) {
+      const img=new Image();
+      img.decoding='async';
+      const loaded=new Promise((resolve,reject)=>{
+        img.onload=()=>resolve(img);
+        img.onerror=()=>{images.delete(name);reject(new Error('Atlas unavailable'))};
+      });
+      images.set(name,loaded);
+      img.src='media210/'+name+'.webp';
+    }
+    return images.get(name);
+  }
+  const motion=one('#motion'), select=one('#season'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const titles={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима',day:'День',sunset:'Закат',night:'Ночь'};
+  let mode='auto', paused=reduced.matches, visible=true;
+  let active=null, requestKey='', revision=0, transition=null, frame=0, last=0, lastFX=0, seconds=0;
+  let pendingTimer=0;
+  const spring=['#fff5ea','#ffd8e1','#ffc4d6'], autumn=['#eeae4c','#d98045','#fad284'];
+  function current() {
+    const now=new Date(), hour=now.getHours(), month=now.getMonth();
+    const time=mode!=='auto'?mode:hour>=7&&hour<18?'day':hour>=18&&hour<22?'sunset':'night';
+    const season=select.value!=='auto'?select.value:['winter','spring','summer','autumn'][Math.floor(((month+1)%12)/3)];
+    return {time,season,key:time+'-'+season};
+  }
+  function anchor({season,time}) {
+    const w=season==='winter', a=season==='autumn';
+    return time==='sunset'?[w||a?1282:1283,w?16:17,213,w?0:4]:
+      time==='night'?[1279,a?12:13,207,w?-1:0]:[w?1279:1278,w?12:11,205,w?-1:0];
+  }
+  const sin=Math.sin, floor=Math.floor, round=Math.round;
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  function flag(x,y,t,night) {
+    const offset=i=>round((sin(i*.185-t*3.3)+.46*sin(i*.31-t*2.55))*i*.045);
+    const colors=night?['#103032','#17533e','#236b4f','#398059']:['#173e31','#2b5c36','#387447','#558c46'];
+    for (let i=0;i<51;i++) {
+      const wave=offset(i), top=round(y+wave+2*sin(i*.07)*i/51);
+      const extra=Math.max(0,i-42);
+      fx.fillStyle=colors[0];
+      fx.fillRect(x+i,top,1,24-extra*2);
+      fx.fillRect(x+i,top+extra*2,1,24-extra*2);
+      fx.fillStyle=colors[2+round(sin(i*.25-t*3.3)*.78)];
+      fx.fillRect(x+i,top+2,1,20-extra*2);
+      fx.fillRect(x+i,top+2+extra*2,1,20-extra*2);
+    }
+    fx.fillStyle=night?'#d1e799':'#f5e18b';
+    const leaf=['0000110000','0001111000','0001111000','0110110110','1111001111','0110110110','0001111000','0001111100','0000110010','0000000001'];
+    for(let i=0;i<10;i++) for(let j=0;j<10;j++) if(leaf[j][i]==='1'){
+      fx.fillRect(x+10+floor(i*1.5), y+5+offset(10+i)+floor(j*1.5),1+i%2,1+j%2);
+    }
+  }
+  function weather(scene,t,amount) {
+    if(!amount)return;
+    const {season,time}=scene, winter=season==='winter', summer=season==='summer';
+    const count=winter?82:summer?22:38;
+    const colors=winter?['#fff','#d9eeff','#fff8e8']:summer?['#fff0be','#ffe6a9','#fff9d6']:season==='spring'?spring:autumn;
+    for(let i=0;i<count;i++){
+      const depth=.45+.55*(i*13%23)/23;
+      const x=floor((i*617.93+t*(summer?2:7)*depth+sin(t*.65+i)*11)%W);
+      const y=floor((i*71.3+depth*t*(winter?21:13)+sin(t+i*171)*6)%365)-14;
+      const z=depth>.8?2:1;
+      const pulse=summer?.48+.44*sin(i+t*1.3):.88;
+      fx.globalAlpha=amount*depth*pulse*clamp(y/28)*clamp((335-y)/34);
+      fx.fillStyle=colors[i%3];
+      fx.fillRect(x,y,z,z);
+      if(!winter&&!summer) fx.fillRect(x+z,y+round(sin(t*1.4+i)),z,1);
+    }
+    if(time==='night') {
+      for(let i=0;i<39;i++){
+        const x=460+i*311%1000,y=i*217%85;
+        fx.fillStyle='#fffbee';
+        fx.globalAlpha=amount*(.3+.29*sin(t*1.68+i*13));
+        fx.fillRect(x,y,1,1);
+        if(i%6===0){fx.fillRect(x-1,y,3,1);fx.fillRect(x,y-1,1,3)}
       }
-      var setup = find(/^CloverSetup\.exe$/i), portable = find(/-portable\.zip$/i), android = find(/^Clover-Android\.apk$/i), ios = find(/^Clover-iOS\.ipa$/i);
-      if (!setup) return;
-      // "2.1.0-beta" is shown as "2.1.0 beta", like in the app.
-      document.querySelectorAll('[data-ver]').forEach(function (el) { el.textContent = tag.replace('-', ' '); });
-      if (setup) {
-        var size = Math.round(setup.size / 1048576) + ' МБ';
-        document.querySelectorAll('[data-size]').forEach(function (el) { el.textContent = size; });
-        document.querySelectorAll('a[data-dl="setup"]').forEach(function (a) { a.href = setup.browser_download_url; });
-      }
-      if (portable) document.querySelectorAll('a[data-dl="portable"]').forEach(function (a) { a.href = portable.browser_download_url; });
-      if (android) {
-        var apkSize = Math.round(android.size / 1048576) + ' МБ';
-        document.querySelectorAll('[data-apk-size]').forEach(function (el) { el.textContent = apkSize; });
-        document.querySelectorAll('a[data-dl="android"],a[data-platform="android"]').forEach(function (a) { a.href = android.browser_download_url; });
-      }
-      if (ios) {
-        var ipaSize = Math.round(ios.size / 1048576) + ' МБ';
-        document.querySelectorAll('[data-ipa-size]').forEach(function (el) { el.textContent = ipaSize; });
-        document.querySelectorAll('a[data-dl="ios"]').forEach(function (a) { a.href = ios.browser_download_url; });
-      }
-    })
-    .catch(function () { /* offline or rate-limited: the version written in the page stays */ });
+    }
+    fx.globalAlpha=1;
+  }
+  function animateScene(progress) {
+    fx.clearRect(0,0,W,H);
+    const a=anchor(active);
+    const mix=transition?transition.from.map((n,i)=>round(n+(a[i]-n)*progress)):a;
+    const [x,y,lip,waterOffset]=mix;
+    flag(x,y,seconds,active.time==='night');
+    for(let i=0;i<44;i++){
+      const run=(i*23+seconds*(36+i%7*6))%95;
+      const pos=round(1320+waterOffset+(i*17%59)-run*.086);
+      fx.fillStyle=active.time==='sunset'?'#ffe1bd':'#e4f6ff';
+      fx.globalAlpha=(.12+.21*(i%3)/3)*sin(run*Math.PI/95);
+      fx.fillRect(pos,floor(lip+run),1+i%2,i%7+2);
+    }
+    fx.globalAlpha=1;
+    if(transition)weather(transition.old,seconds,1-progress);
+    weather(active,seconds,progress);
+  }
+  function draw(now) {
+    if(!active)return;
+    let progress=1;
+    if (transition) {
+      const p=paused?1:clamp((now-transition.start)/transition.duration);
+      progress=p*p*(3-2*p);
+      ctx.globalAlpha=1;
+      ctx.drawImage(frozen,0,0);
+      ctx.globalAlpha=progress;
+      ctx.drawImage(active.img,0,rows[active.time],W,H,0,0,W,H);
+      ctx.globalAlpha=1;
+      if(p>=1)transition=null;
+    } else ctx.drawImage(active.img,0,rows[active.time],W,H,0,0,W,H);
+    animateScene(progress);
+    if(!transition) land.dataset.ready=active.key;
+  }
+  function schedule() {
+    if(!paused && visible && !document.hidden && active && !frame)frame=requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    frame=0;
+    if(paused || !visible || document.hidden || !active)return;
+    if(last) seconds+=Math.max(0, Math.min(65,now-last))/1000;
+    last=now;
+    if(transition) {
+      if(transition.duration<2000||now-lastFX>32){draw(now);lastFX=now}
+    } else if(now-lastFX>32){animateScene(1);lastFX=now}
+    schedule();
+  }
+  function motionToggle(next) {
+    paused=next;
+    const title=paused?'Включить анимацию':'Приостановить анимацию';
+    motion.title=title;
+    motion.setAttribute('aria-label',title);
+    motion.innerHTML=icon(paused?'play':'pause');
+    if(paused) { cancelAnimationFrame(frame); frame=0; last=0; draw(performance.now()) }
+    else schedule();
+  }
+  function refresh(automatic=false) {
+    const scene=current(), key=scene.key;
+    one('#season-label').textContent=titles[scene.season];
+    select.title=select.value==='auto'?'По календарю · '+titles[scene.season]:titles[scene.season];
+    for(const btn of all('[data-time]'))btn.setAttribute('aria-pressed',String(btn.dataset.time===mode));
+    if(key===requestKey)return;
+    requestKey=key;
+    const id=++revision;
+    clearTimeout(pendingTimer);
+    pendingTimer=setTimeout(()=>{if(id===revision)one('#scene-status').textContent='Загружаем пейзаж…'},450);
+    atlas(scene.season).then(img=>{
+      if(id!==revision)return;
+      clearTimeout(pendingTimer);
+      const now=performance.now();
+      if(active&&!paused) {
+        // A new selection starts from the actual last displayed frame.
+        const interrupted=!!transition;
+        still.drawImage(land,0,0);
+        transition={old:active,from:anchor(active),start:now,duration:automatic?60000:interrupted?520:active.season===scene.season?680:800};
+      } else transition=null;
+      active={...scene,img};
+      land.dataset.ready='';
+      draw(now);schedule();
+      one('#scene-status').textContent=titles[scene.time]+', '+titles[scene.season].toLowerCase();
+    }).catch(()=>{
+      if(id!==revision)return;
+      clearTimeout(pendingTimer);
+      requestKey='';
+      one('#scene-status').textContent='Не удалось загрузить пейзаж.';
+      if (!active) one('.panorama').style.background='#1c3345';
+    });
+  }
+  for(const btn of all('[data-time]'))btn.onclick=()=>{mode=btn.dataset.time; refresh()};
+  select.onchange=()=>refresh();
+  motion.onclick=()=>motionToggle(!paused);
+  if(reduced.addEventListener)reduced.addEventListener('change',e=>motionToggle(e.matches));
+  if(window.IntersectionObserver) new IntersectionObserver(entries=>{
+    visible=entries[0].isIntersecting;
+    if(visible){last=0;refresh(true);schedule()}
+  }).observe(land);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;refresh(true);schedule()}});
+  setInterval(()=>{if(!document.hidden&&(mode==='auto'||select.value==='auto'))refresh(true)},2000);
+  motionToggle(paused);refresh();
+})();
+
+(() => {
+  const menu=one('#menu-btn'), nav=one('#nav');
+  function setMenu(open) {
+    nav.classList.toggle('open',open);
+    menu.setAttribute('aria-expanded',String(open));
+    menu.innerHTML=icon(open?'close':'menu');
+  }
+  menu.onclick=()=>setMenu(!nav.classList.contains('open'));
+  document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!e.composedPath().includes(menu))setMenu(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);menu.focus()}});
+
+  const captions={
+    lobby:['Лобби','Лобби Clover с друзьями и чатом на сервере «Долина ветров»'],
+    voice:['Голосовой канал','Четверо участников в общем голосовом канале и кнопки микрофона и звука'],
+    server:['Сервер','Сервер «Зимний замок» с голосовыми каналами и списком участников'],
+    downloads:['Загрузки','Очередь загруженных файлов, график скорости и панель выбранной раздачи']
+  };
+  const frame=one('#enlarge'), screen=one('#screen'), viewer=one('#viewer'), film=one('#film'), video=one('video',film);
+  let seq=0;
+  function tab(button) {
+    const shot=button.dataset.shot, url='media210/'+shot+'.png';
+    for (const other of all('[data-shot]')){
+      other.setAttribute('aria-pressed',String(button===other));
+      other.parentElement.classList.toggle('current',button===other);
+    }
+    const request=++seq, img=new Image();
+    img.onload=()=>{
+      if(seq!==request)return;
+      frame.href=url; frame.dataset.view=shot;
+      screen.src=url;
+      screen.alt=captions[shot][1];
+      one('#caption').textContent=captions[shot][0];
+      if(screen.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+        screen.animate([{opacity:.48},{opacity:1}],{duration:220});
+    };
+    img.onerror=()=>{if(seq===request)one('#caption').textContent='Не удалось открыть снимок'};
+    img.src=url;
+  }
+  for (const button of all('[data-shot]'))button.addEventListener('click',()=>tab(button));
+  function followHash() {
+    const target=document.getElementById(location.hash.slice(1));
+    if(!target)return;
+    for(let el=target;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
+    if(target.id==='servers')tab(one('[data-shot=server]'));
+    if(['android','iphone','mobile','servers'].includes(target.id))target.scrollIntoView({block:'nearest'});
+  }
+  window.addEventListener('hashchange',followHash);
+  followHash();
+  if(typeof viewer.showModal==='function') {
+    frame.onclick=e=>{
+      e.preventDefault();
+      const img=one('img',viewer);
+      img.src=frame.href; img.alt=screen.alt;
+      viewer.showModal();
+    };
+    one('#watch').onclick=e=>{
+      e.preventDefault();
+      film.showModal();
+      video.play().catch(()=>{});
+    };
+    film.addEventListener('close',()=>{video.pause();video.currentTime=0});
+    for(const modal of [film,viewer])modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+  }
+})();
+
+(() => {
+  const symbols = [
+    '<path d="M12 12C2 13-1 5 4 5C4 0 13 2 12 12Zm0 0C11 2 19 0 20 5C25 5 22 13 12 12Zm0 0C22 11 24 19 19 19C19 24 11 22 12 12Zm0 0C13 22 5 24 5 19C0 19 2 11 12 12Z"/>',
+    '<path d="M7 13C10 6 16 2 22 2Q22 11 11 17ZM10 9 5 8 2 12 7 13m8 1 1 5-4 3-1-5M7 17q-3 0-4 4 4-1 4-4"/><circle cx="16" cy="8" r="2"/>',
+    '<path d="M2 12l3-1 3-5h8l3 5 3 1v5h-2m-4 0H8m-4 0H2v-5m3-1h14M12 6v5"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>',
+    '<path d="M7 16a6 6 0 0 1-4-6 9 8 0 0 1 18 0 6 6 0 0 1-4 6v5H7Zm3 2v3m4-3v3"/><circle cx="8.5" cy="10" r="2"/><circle cx="15.5" cy="10" r="2"/>',
+    '<path d="M13 16C4 16 5 10 8 7q0 3 2 3 3-3 1-9 6 4 5 10 2-1 2-4 4 8-5 9Zm-9 1 16 5M4 22l16-5"/>',
+    '<path d="m4 10-1-7 6 3q3-1 6 0l6-3-1 7c6 15-22 15-16 0ZM8 11v2m8-2v2m-5 1 1 1 1-1M5 15H1m4 2-3 1m17-3h4m-4 2 3 1"/>',
+    '<path d="M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3-4 3ZM9 9v2m6-2v2"/>',
+    '<circle cx="12" cy="12" r="8"/><path d="M20 8c6 0 1 4-6 7S-4 20 4 13M4 4h3M5.5 2.5v3M19 20h3m-1.5-1.5v3"/>'
+  ]
+  const palettes=[['Clover','Клевер','#cbe5bf'],['Rocket','Ракета','#f1c9a4'],['Car','Машина','#edac9f'],
+    ['Skull','Череп','#cdb9e5'],['Campfire','Костёр','#efd09c'],['Cat','Кот','#edbdcd'],
+    ['Ghost','Призрак','#b3d9cd'],['Planet','Планета','#b9ceea']];
+  const root=document.documentElement, list=one('#mascot-list');
+  function choose(index,remember) {
+    const [id,label,tone]=palettes[index];
+    root.style.setProperty('--accent',tone);
+    root.style.setProperty('--accent-hi','color-mix(in srgb,'+tone+' 78%,white)');
+    root.style.setProperty('--accent-lo','color-mix(in srgb,'+tone+' 75%,#2c3e37)');
+    root.style.setProperty('--accent-stem',tone);
+    for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.id===id));
+    one('#avatar').innerHTML=list.children[index].innerHTML;
+    one('#mascot-name').textContent=label;
+    if(remember)try{localStorage.setItem('clover-site-mascot',id)}catch{}
+  }
+  palettes.forEach(([id,label,tone],i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.dataset.id=id;b.style.setProperty('--tone',tone);
+    b.title=label;b.setAttribute('aria-label',label);
+    b.innerHTML='<svg aria-hidden="true" class="i" viewBox="0 0 24 24">'+symbols[i]+'</svg>';
+    b.onclick=()=>choose(i,true);
+    list.append(b);
+  });
+  let saved;
+  try {saved=localStorage.getItem('clover-site-mascot')}catch{}
+  choose(Math.max(0,palettes.findIndex(item=>item[0]===saved)),false);
+})();
+
+// Keep the direct, reviewed release links if offline or if the latest JSON is incomplete.
+(async () => {
+  if(location.hostname!=='nicekiller28.github.io')return;
+  try{
+    const r=await fetch('https://api.github.com/repos/NiceKiller28/clover/releases/latest',{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!r.ok)return;
+    const data=await r.json(), v=String(data.tag_name||'').replace(/^v/,'');
+    if(data.draft||data.prerelease||!/^(\d+)\.(\d+)\.(\d+)(-beta)?$/.test(v))return;
+    if(v.split('-')[0].localeCompare('2.10.0','en',{numeric:true})<0)return;
+    const base='https://github.com/NiceKiller28/clover/releases/download/'+data.tag_name+'/';
+    const asset=name=>data.assets.find(a=>a.name===name && a.browser_download_url===base+name && a.size>0);
+    const links={setup:asset('CloverSetup.exe'),portable:asset('Clover-'+v+'-portable.zip'),sums:asset('SHA256SUMS.txt')};
+    if(Object.values(links).some(a=>!a))return;
+    for(const [kind,item] of Object.entries(links)) for(const a of all('[data-dl="'+kind+'"]'))a.href=item.browser_download_url;
+    for(const el of all('[data-ver]'))el.textContent=v.replace('-',' ');
+    for(const el of all('[data-size]'))el.textContent=Math.round(links.setup.size/1048576)+' МБ';
+  }catch{}
 })();
 
 /* Visits: only numbers go to a public counter (views per day, and each browser once a day); stats.html shows them.
@@ -58,180 +337,3 @@
     fetch('https://abacus.jasoncameron.dev/hit/nicekiller28-clover/' + key, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(function () { });
   });
 })();
-
-// Theme keys and colours follow Mascots.cs. Only the theme name is saved.
-(function () {
-  var names = ['bg', 'sidebar', 'surface', 'surface-alt', 'hover', 'border', 'text', 'muted', 'faint', 'accent', 'accent-deep', 'accent-dark'];
-  var palettes = [
-    ['Clover', 'Клевер', '#090F0D #0D1512 #111C18 #182720 #1B2F25 #273B32 #F4F8F2 #A6B9AE #81978A #C4F783 #92CF5F #122008'],
-    ['Rocket', 'Ракета', '#0C0F1E #090B17 #141833 #1D2247 #171B3A #272D57 #EEF0FF #9CA2CC #636996 #FF9A55 #E86B2E #2A1407'],
-    ['Car', 'Машина', '#141012 #0F0C0D #1E181A #2B2024 #231C1E #3A2C30 #F7EFEF #B6A0A4 #7C676B #FF5A6A #D93A4B #2E0A10'],
-    ['Skull', 'Череп', '#110D18 #0D0A13 #1A1425 #251C35 #1F172C #342848 #F2EDFB #AA9CC2 #716589 #BD91FF #9463EA #1E1036'],
-    ['Campfire', 'Костёр', '#140F0B #100C09 #1E1712 #2B2019 #251B15 #3B2C22 #FAF1E8 #BCA793 #806C5B #FFB547 #E5822A #2D1707'],
-    ['Cat', 'Кот', '#150F14 #110C10 #1F161D #2C1F29 #251A22 #3B2A36 #FBF0F6 #C0A3B5 #86697B #FF9FCB #E26BA3 #2E0B1E'],
-    ['Ghost', 'Призрак', '#0C1513 #09100F #13201D #1B2D29 #172622 #26403A #EAF8F4 #95B5AD #5F7C75 #8CF3D8 #4FCBAB #06261F'],
-    ['Planet', 'Планета', '#0B0F1C #080B15 #121829 #1A2240 #161D34 #26315A #ECF1FF #9BA7CD #5F6A92 #7DB5FF #4B85EA #0A1B3A']
-  ];
-  const symbols = [
-    '<path d="M12 12C2 13-1 5 4 5C4 0 13 2 12 12Zm0 0C11 2 19 0 20 5C25 5 22 13 12 12Zm0 0C22 11 24 19 19 19C19 24 11 22 12 12Zm0 0C13 22 5 24 5 19C0 19 2 11 12 12Z"/>',
-    '<path d="M7 13C10 6 16 2 22 2Q22 11 11 17ZM10 9 5 8 2 12 7 13m8 1 1 5-4 3-1-5M7 17q-3 0-4 4 4-1 4-4"/><circle cx="16" cy="8" r="2"/>',
-    '<path d="M2 12l3-1 3-5h8l3 5 3 1v5h-2m-4 0H8m-4 0H2v-5m3-1h14M12 6v5"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>',
-    '<path d="M7 16a6 6 0 0 1-4-6 9 8 0 0 1 18 0 6 6 0 0 1-4 6v5H7Zm3 2v3m4-3v3"/><circle cx="8.5" cy="10" r="2"/><circle cx="15.5" cy="10" r="2"/>',
-    '<path d="M13 16C4 16 5 10 8 7q0 3 2 3 3-3 1-9 6 4 5 10 2-1 2-4 4 8-5 9Zm-9 1 16 5M4 22l16-5"/>',
-    '<path d="m4 10-1-7 6 3q3-1 6 0l6-3-1 7c6 15-22 15-16 0ZM8 11v2m8-2v2m-5 1 1 1 1-1M5 15H1m4 2-3 1m17-3h4m-4 2 3 1"/>',
-    '<path d="M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3-4 3ZM9 9v2m6-2v2"/>',
-    '<circle cx="12" cy="12" r="8"/><path d="M20 8c6 0 1 4-6 7S-4 20 4 13M4 4h3M5.5 2.5v3M19 20h3m-1.5-1.5v3"/>'
-  ]
-  const list = document.getElementById('mascot-list')
-  function apply(palette, remember) {
-    const colors = palette[2].split(' ')
-    names.forEach((key,i) => document.documentElement.style.setProperty('--'+key, colors[i]))
-    document.querySelector('meta[name="theme-color"]').content = colors[0]
-    for (const b of list.children) b.setAttribute('aria-pressed', b.dataset.id === palette[0])
-    if (remember) try { localStorage.setItem('clover-site-mascot', palette[0]) } catch {}
-  }
-  palettes.forEach((p, i) => {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.dataset.id = p[0]
-    b.style.setProperty('--tone',p[2].split(' ')[9])
-    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="i">'+symbols[i]+'</svg>'+p[1]
-    b.addEventListener('click', () => apply(p,true))
-    list.appendChild(b)
-  })
-  let saved
-  try { saved = localStorage.getItem('clover-site-mascot') } catch {}
-  apply(palettes.find(p => p[0] === saved) || palettes[0],false)
-})();
-
-// Decorative particles follow the same curves at every viewport size.
-(function () {
-  const field = document.querySelector('.field')
-  let seed = 17
-  function random() {
-    seed = seed * 16807 % 2147483647
-    return seed / 2147483647
-  }
-  const stars = []
-  for (let i = 0; i < 380; i++) {
-    const x = random()*1440
-    const y = random()*700
-    const opacity = random() * Math.min(0.72, Math.abs(x-720)/900)
-    stars.push('<circle cx="'+x+'" cy="'+y+'" r="'+(0.4+random()**4*1.4)+'" fill="currentColor" opacity="'+opacity+'"/>')
-  }
-  field.querySelector('.dust').innerHTML = stars.join('')
-  const lights = []
-  const paths = field.querySelectorAll('#stream path')
-  for (let i = 0; i < 14; i++) {
-    const path = paths[i % paths.length]
-    const p = path.getPointAtLength(path.getTotalLength() * (.2+.43*random()))
-    const x = i % 2 ? 1440-p.x : p.x
-    const y = i % 2 ? p.y*1.07-42 : p.y
-    lights.push('<use href="#peer" transform="translate('+x+' '+y+') scale('+(0.28+random()*.64)+')"/>')
-  }
-  field.querySelector('.specks').innerHTML = lights.join('')
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => field.classList.toggle('paused',!entries[0].isIntersecting))
-    observer.observe(field)
-  }
-})();
-
-// The mobile menu is a disclosure, so keyboard focus stays in normal document order.
-const menu = document.getElementById('menu-btn')
-const nav = document.querySelector('.bar')
-function toggleMenu(open) {
-  menu.setAttribute('aria-expanded',open)
-  menu.setAttribute('aria-label',open ? 'Закрыть меню' : 'Меню')
-}
-menu.addEventListener('click',() => toggleMenu(menu.getAttribute('aria-expanded') !== 'true'))
-document.addEventListener('click', e => {
-  if (!nav.contains(e.target) || e.target.closest('a')) toggleMenu(false)
-})
-document.addEventListener('focusin',e => { if (!nav.contains(e.target)) toggleMenu(false) })
-document.addEventListener('keydown',e => {
-  if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-    toggleMenu(false)
-    menu.focus()
-  }
-})
-if ('IntersectionObserver' in window) {
-  const links = [...document.querySelectorAll('#nav a')]
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return
-      links.forEach(a => a.hash === '#'+entry.target.id ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'))
-    })
-  }, {rootMargin:'-18% 0px -55% 0px'})
-  links.forEach(a => spy.observe(document.querySelector(a.hash)))
-  spy.observe(document.getElementById('top'))
-}
-
-// Remove an unavailable capture instead of leaving a blank preview during a site update.
-const screenImage = document.getElementById('screen')
-const views = [...document.querySelectorAll('[data-view]')]
-const descriptions = {
-  downloads: 'Загрузки в Clover для Windows',
-  servers: 'Окно Clover с текстовым каналом, чатом и списком участников',
-  voice: 'Голосовой канал Clover с участниками звонка'
-}
-function setView(button) {
-  const key = button.dataset.view
-  const src = 'app-'+key+'.png'
-  views.forEach(b => b.setAttribute('aria-pressed', b === button))
-  screenImage.alt = descriptions[key]
-  screenImage.parentNode.href = src
-  screenImage.src = src
-}
-views.forEach(b => b.addEventListener('click', () => setView(b)))
-function nextAvailable() {
-  const current = views.find(b => b.getAttribute('aria-pressed') === 'true')
-  current.hidden = true
-  const next = views.find(b => !b.hidden)
-  if (next) setView(next)
-  else document.getElementById('app').hidden = true
-}
-screenImage.addEventListener('error',nextAvailable)
-if (screenImage.complete && !screenImage.naturalWidth) nextAvailable()
-
-function showInstructions() {
-  const el = document.getElementById(location.hash.slice(1))
-  if (!el) return
-  if (el.matches('details')) el.open = true
-  if (el.matches('.platforms article')) el.querySelector('details').open = true
-}
-window.addEventListener('hashchange',showInstructions)
-showInstructions()
-
-// Keep installer URLs on real links. The phone variant goes first on phones.
-const choose = document.getElementById('choose')
-const agent = navigator.userAgent
-const platform = /Android/i.test(agent) ? 'android' : /iPhone|iPad|iPod/i.test(agent) ? 'ios' : 'windows'
-const selected = choose.querySelector('[data-platform="'+platform+'"]')
-selected.classList.add('yours')
-if (platform !== 'windows') {
-  const main = document.getElementById('hero-'+platform)
-  document.getElementById('hero-windows').classList.remove('primary')
-  main.classList.add('primary')
-  main.parentNode.prepend(main)
-  selected.parentNode.prepend(selected)
-}
-const viewer = document.getElementById('viewer')
-if (typeof choose.showModal === 'function') {
-  for (const dialog of [viewer,choose]) {
-    dialog.addEventListener('click',e => { if (e.target === dialog) dialog.close() })
-  }
-  document.querySelectorAll('a[data-choose]').forEach(a => a.addEventListener('click',e => {
-    e.preventDefault()
-    toggleMenu(false)
-    choose.showModal()
-  }))
-  choose.querySelectorAll('a.choice').forEach(a => a.addEventListener('click',() => choose.close()))
-  document.querySelectorAll('[data-zoom]').forEach(a => a.addEventListener('click',e => {
-    if (e.ctrlKey || e.shiftKey || e.metaKey) return
-    e.preventDefault()
-    const img = viewer.querySelector('img')
-    img.src = a.href
-    img.alt = a.querySelector('img')?.alt || 'Талисманы и цвета Clover'
-    viewer.showModal()
-  }))
-}

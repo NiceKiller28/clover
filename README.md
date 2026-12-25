@@ -1,9 +1,16 @@
 # Clover
 
-Бесплатный торрент-клиент для Windows: чат с друзьями, звонки, показ экрана и серверы с текстовыми и голосовыми каналами. Без регистрации и рекламы.
+Clover для Windows объединяет друзей, голосовые каналы, серверы, показ экрана и загрузки. В версии 2.10 игровая комната меняется по времени и сезону на компьютере.
 
-**Сайт:** https://nicekiller28.github.io/clover/
+[Сайт Clover](https://nicekiller28.github.io/clover/) · [Что нового в 2.10](https://github.com/NiceKiller28/clover/releases/tag/v2.10.0-beta) · [Все версии](https://github.com/NiceKiller28/clover/releases)
 
-**Скачать:** [CloverSetup.exe](https://github.com/NiceKiller28/clover/releases/latest/download/CloverSetup.exe) — установщик без прав администратора, с ярлыками на рабочем столе и в «Пуске». Дальше Clover обновляется сам.
+## Windows 10 и 11, x64
 
-Портативная версия (ZIP) и список изменений — в [Releases](https://github.com/NiceKiller28/clover/releases/latest). Для общения с друзьями ничего настраивать не нужно: Clover сам соединяет вас через интернет.
+* [Скачать установщик](https://github.com/NiceKiller28/clover/releases/latest/download/CloverSetup.exe). Для фоновых обновлений оставьте «Проверять обновления» включённым в меню значка Clover в трее.
+* [Скачать Portable 2.10.0 beta](https://github.com/NiceKiller28/clover/releases/download/v2.10.0-beta/Clover-2.10.0-beta-portable.zip). Распакуйте ZIP в отдельную папку. Эта версия обновляется вручную.
+
+Сборка 2.10.0 beta распространяется без цифровой подписи издателя. Сверьте [контрольные суммы SHA-256](https://github.com/NiceKiller28/clover/releases/download/v2.10.0-beta/SHA256SUMS.txt) перед запуском.
+
+После загрузки обновления нажмите «Перезапустить» или выберите «Выход» в трее. Если Clover работает в фоне без звонков и голосовых каналов, пакет установится автоматически примерно через десять минут.
+
+Приложения для [Android и iPhone](https://nicekiller28.github.io/clover/#mobile) остались без изменений.
