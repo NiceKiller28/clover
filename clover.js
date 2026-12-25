@@ -308,7 +308,7 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
     if(!r.ok)return;
     const data=await r.json(), v=String(data.tag_name||'').replace(/^v/,'');
     if(data.draft||data.prerelease||!/^(\d+)\.(\d+)\.(\d+)(-beta)?$/.test(v))return;
-    if(v.split('-')[0].localeCompare('2.10.0','en',{numeric:true})<0)return;
+    if(v.split('-')[0].localeCompare('2.10.1','en',{numeric:true})<0)return;
     const base='https://github.com/NiceKiller28/clover/releases/download/'+data.tag_name+'/';
     const asset=name=>data.assets.find(a=>a.name===name && a.browser_download_url===base+name && a.size>0);
     const links={setup:asset('CloverSetup.exe'),portable:asset('Clover-'+v+'-portable.zip'),sums:asset('SHA256SUMS.txt')};
