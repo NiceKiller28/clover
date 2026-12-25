@@ -264,7 +264,7 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
     server:['Сервер','Сервер «Зимний замок» с голосовыми каналами и списком участников'],
     downloads:['Загрузки','Очередь загруженных файлов, график скорости и панель выбранной раздачи']
   };
-  const frame=one('#enlarge'), screen=one('#screen'), viewer=one('#viewer'), film=one('#film'), video=one('video',film);
+  const frame=one('#enlarge'), screen=one('#screen'), viewer=one('#viewer');
   let seq=0;
   function tab(button) {
     const shot=button.dataset.shot, url='media210/'+shot+'.png?v=21026';
@@ -302,13 +302,7 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
       img.src=frame.href; img.alt=screen.alt;
       viewer.showModal();
     };
-    one('#watch').onclick=e=>{
-      e.preventDefault();
-      film.showModal();
-      video.play().catch(()=>{});
-    };
-    film.addEventListener('close',()=>{video.pause();video.currentTime=0});
-    for(const modal of [film,viewer])modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+    viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
   }
 })();
 
