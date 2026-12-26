@@ -267,7 +267,7 @@ const icon = name => '<svg aria-hidden="true" class="i"><use href="#i-'+name+'"/
   const frame=one('#enlarge'), screen=one('#screen'), viewer=one('#viewer');
   let seq=0;
   function tab(button) {
-    const shot=button.dataset.shot, url='media210/'+shot+'.png?v=21026';
+    const shot=button.dataset.shot, url='media210/'+shot+'.png?v=21028';
     for (const other of all('[data-shot]')){
       other.setAttribute('aria-pressed',String(button===other));
       other.parentElement.classList.toggle('current',button===other);
